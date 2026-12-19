@@ -10,9 +10,9 @@ Control **OpenClaw** from a Dynamic-Island-style pill at the top of your phone â
 
 ## Demo
 
-[![Watch the Zoo demo video](assets/zoo-demo-thumbnail.jpg)](https://github.com/suvo-sos/zoo/raw/main/assets/zoo-demo.mp4)
+[![Watch the Zoo demo video](https://img.youtube.com/vi/lXNKUuVw2PA/hqdefault.jpg)](https://youtu.be/lXNKUuVw2PA)
 
-[Watch the demo video](https://github.com/suvo-sos/zoo/raw/main/assets/zoo-demo.mp4)
+[Watch the demo video on YouTube](https://youtu.be/lXNKUuVw2PA)
 
 ## Features
 
