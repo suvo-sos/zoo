@@ -8,6 +8,12 @@
 
 Control **OpenClaw** from a Dynamic-Island-style pill at the top of your phone — in-app, or floating over every app.
 
+## Demo
+
+<video src="https://github.com/suvo-sos/zoo/raw/main/assets/zoo-demo.mp4" controls width="640"></video>
+
+[Watch the demo video](assets/zoo-demo.mp4)
+
 ## Features
 
 - **Island overlay** — compact pill, tap to expand; swipe between Chat, History, and Gateway pages
