@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="Theme.Zoo" parent="android:Theme.Material.Light.NoActionBar">
+        <!-- No splash page: blank startup frame in the gate
+             page's background colour, no logo icon. -->
+        <item name="android:windowBackground">#F7F7F7</item>
+        <item name="android:windowSplashScreenBackground">#F7F7F7</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_icon_blank</item>
+    </style>
+</resources>
