@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Zoo</string>
+    <string name="accessibility_service_description">Shows the Zoo island above the status bar and receives taps on the island. Zoo does not read screen content or control other apps.</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Invisible splash icon: no logo page before the connect page. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <size
+        android:width="108dp"
+        android:height="108dp" />
+    <solid android:color="#00000000" />
+</shape>
