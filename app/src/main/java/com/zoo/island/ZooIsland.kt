@@ -88,6 +88,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.zoo.PairingApprovalCard
 import com.zoo.R
 import com.zoo.openclaw.ChatUiMessage
 import com.zoo.openclaw.HandsFreeChat
@@ -226,6 +227,7 @@ fun ZooIsland(
     val gatewayName by OpenClawPrefs.gatewayName.collectAsStateWithLifecycle()
     val gatewayUrl by OpenClawPrefs.url.collectAsStateWithLifecycle()
     val gatewayToken by OpenClawPrefs.token.collectAsStateWithLifecycle()
+    val pairingRequestId = (connectionState as? OpenClawConnectionState.AwaitingPairing)?.requestId
     val connectionSummary = when (connectionState) {
         is OpenClawConnectionState.Connected -> "Connected"
         is OpenClawConnectionState.Connecting -> "Connecting…"
@@ -750,6 +752,7 @@ fun ZooIsland(
                         gatewayUrl = gatewayUrl,
                         connectionSummary = connectionSummary,
                         statusSummary = gatewayStatusSummary,
+                        pairingRequestId = pairingRequestId,
                         isActiveConnection = connectionState is OpenClawConnectionState.Connected ||
                             connectionState is OpenClawConnectionState.Connecting ||
                             connectionState is OpenClawConnectionState.AwaitingPairing,
@@ -2446,6 +2449,7 @@ private fun GatewayFace(
     gatewayUrl: String,
     connectionSummary: String,
     statusSummary: String,
+    pairingRequestId: String?,
     isActiveConnection: Boolean,
     onReconnect: () -> Unit,
     onDisconnect: () -> Unit,
@@ -2535,6 +2539,11 @@ private fun GatewayFace(
             )
         }
         Spacer(Modifier.height(10.dp))
+
+        if (statusSummary == "Pairing required") {
+            PairingApprovalCard(pairingRequestId)
+            Spacer(Modifier.height(10.dp))
+        }
 
         // Actions row
         Row(

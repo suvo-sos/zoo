@@ -184,7 +184,6 @@ private fun SectionLabel(text: String) {
 @Composable
 private fun OpenClawCard() {
     val context = LocalContext.current
-    val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
     val url by OpenClawPrefs.url.collectAsStateWithLifecycle()
     val token by OpenClawPrefs.token.collectAsStateWithLifecycle()
     val connectionState by OpenClawClient.state.collectAsStateWithLifecycle()
@@ -407,56 +406,12 @@ private fun OpenClawCard() {
             }
         }
 
-        // Pairing help
-        if (awaitingRequestId != null) {
+        // Always show pairing guidance while approval is pending.
+        // Some gateway versions omit the request ID, which used to
+        // hide this entire section and leave the user stuck.
+        if (connectionState is OpenClawConnectionState.AwaitingPairing) {
             Spacer(Modifier.height(14.dp))
-            val approveCmd = "openclaw devices approve $awaitingRequestId"
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(Color(0xFFFFD60A).copy(alpha = 0.12f))
-                    .border(1.dp, Color(0xFFFFD60A).copy(alpha = 0.25f), RoundedCornerShape(16.dp))
-                    .padding(14.dp),
-            ) {
-                Text(
-                    text = "Approve this device on your Mac",
-                    color = Color(0xFFFFE082),
-                    style = TextStyle(fontFamily = IslandSans, fontWeight = FontWeight.SemiBold, fontSize = 13.sp),
-                )
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    text = "Run this command, then Zoo will connect automatically:",
-                    color = Color.White.copy(alpha = 0.7f),
-                    style = TextStyle(fontFamily = IslandSans, fontSize = 12.sp, lineHeight = 17.sp),
-                )
-                Spacer(Modifier.height(8.dp))
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(Color.Black.copy(alpha = 0.35f))
-                        .clickable {
-                            clipboard.setText(androidx.compose.ui.text.AnnotatedString(approveCmd))
-                            android.widget.Toast.makeText(context, "Command copied", android.widget.Toast.LENGTH_SHORT).show()
-                        }
-                        .padding(horizontal = 12.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = approveCmd,
-                        color = Color.White.copy(alpha = 0.92f),
-                        style = TextStyle(fontFamily = IslandMono, fontSize = 11.sp, lineHeight = 16.sp),
-                        modifier = Modifier.weight(1f),
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        text = "Copy",
-                        color = Color(0xFFFFD60A),
-                        style = TextStyle(fontFamily = IslandSans, fontWeight = FontWeight.SemiBold, fontSize = 12.sp),
-                    )
-                }
-            }
+            PairingApprovalCard(awaitingRequestId)
         } else if (!isConnected && !isBusy) {
             Spacer(Modifier.height(12.dp))
             Text(
@@ -475,6 +430,74 @@ private fun OpenClawCard() {
         )
         Spacer(Modifier.height(12.dp))
         PingMonitor(url = url)
+    }
+}
+
+@Composable
+internal fun PairingApprovalCard(requestId: String?) {
+    val context = LocalContext.current
+    val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
+    val approveCommand = requestId?.takeIf { it.isNotBlank() }
+        ?.let { "openclaw devices approve $it" }
+    val commandToCopy = approveCommand ?: "openclaw devices list"
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(Color(0xFFFFD60A).copy(alpha = 0.12f))
+            .border(1.dp, Color(0xFFFFD60A).copy(alpha = 0.25f), RoundedCornerShape(16.dp))
+            .padding(14.dp),
+    ) {
+        Text(
+            text = "Approve this device on your Mac",
+            color = Color(0xFFFFE082),
+            style = TextStyle(fontFamily = IslandSans, fontWeight = FontWeight.SemiBold, fontSize = 13.sp),
+        )
+        Spacer(Modifier.height(6.dp))
+        Text(
+            text = if (approveCommand != null) {
+                "Run this command in Terminal. Zoo will reconnect automatically:"
+            } else {
+                "Zoo is waiting, but the Gateway did not send an approval ID. Run this on your Mac to find the pending request:"
+            },
+            color = Color.White.copy(alpha = 0.7f),
+            style = TextStyle(fontFamily = IslandSans, fontSize = 12.sp, lineHeight = 17.sp),
+        )
+        Spacer(Modifier.height(8.dp))
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(10.dp))
+                .background(Color.Black.copy(alpha = 0.35f))
+                .clickable {
+                    clipboard.setText(androidx.compose.ui.text.AnnotatedString(commandToCopy))
+                    android.widget.Toast.makeText(context, "Command copied", android.widget.Toast.LENGTH_SHORT).show()
+                }
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = commandToCopy,
+                color = Color.White.copy(alpha = 0.92f),
+                style = TextStyle(fontFamily = IslandMono, fontSize = 11.sp, lineHeight = 16.sp),
+                modifier = Modifier.weight(1f),
+            )
+            Spacer(Modifier.width(8.dp))
+            Text(
+                text = "Copy",
+                color = Color(0xFFFFD60A),
+                style = TextStyle(fontFamily = IslandSans, fontWeight = FontWeight.SemiBold, fontSize = 12.sp),
+            )
+        }
+        if (approveCommand == null) {
+            Spacer(Modifier.height(6.dp))
+            Text(
+                text = "If Zoo is listed under Pending, run `openclaw devices approve <requestId>`. If there is no pending request, tap Reconnect.",
+                color = Color.White.copy(alpha = 0.62f),
+                style = TextStyle(fontFamily = IslandSans, fontSize = 11.sp, lineHeight = 16.sp),
+            )
+        }
     }
 }
 
